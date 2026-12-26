@@ -18,11 +18,21 @@ export async function hyperjumpValidate(
   schema: any,
   externalSchema?: any,
 ) {
-  if (!("$schema" in schema)) {
-    schema["$schema"] = "https://json-schema.org/draft/2020-12/schema";
+  const defaultDialect = "https://json-schema.org/draft/2020-12/schema";
+  if (
+    typeof schema === "object" &&
+    schema !== null &&
+    !Array.isArray(schema) &&
+    !("$schema" in schema)
+  ) {
+    schema["$schema"] = defaultDialect;
   }
   try {
-    registerSchema(schema as SchemaObject, schemaUrl);
+    registerSchema(
+      schema as SchemaObject,
+      schemaUrl,
+      typeof schema === "boolean" ? defaultDialect : undefined,
+    );
     if (externalSchema) {
       registerSchema(externalSchema as SchemaObject, externalSchema.$id);
     }
@@ -44,7 +54,12 @@ export async function hyperjumpCheckAnnotations(
 ): Promise<OutputUnit> {
   // const annotationSchemaUrl = "http://tour2.json-schemad.org/";
   const dialectId = "https://json-schema.org/draft/2020-12/schema";
-  if (!("$schema" in schema)) {
+  if (
+    typeof schema === "object" &&
+    schema !== null &&
+    !Array.isArray(schema) &&
+    !("$schema" in schema)
+  ) {
     schema["$schema"] = dialectId;
   }
   try {

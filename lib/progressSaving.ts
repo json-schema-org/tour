@@ -11,7 +11,11 @@ export function getCheckPoint() {
   const checkpoint = localStorage.getItem("checkPoint");
 
   if (checkpoint) {
-    return JSON.parse(checkpoint);
+    try {
+      return JSON.parse(checkpoint);
+    } catch {
+      return null;
+    }
   }
   return null;
 }
