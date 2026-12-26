@@ -21,23 +21,33 @@ export default function Feedback() {
     });
     const feedbackStorage = localStorage.getItem("feedback");
     if (feedbackStorage) {
-      const feedbackData = JSON.parse(feedbackStorage);
-      feedbackData.push(pathname);
-      localStorage.setItem("feedback", JSON.stringify(feedbackData));
+      try {
+        const feedbackData = JSON.parse(feedbackStorage);
+        if (Array.isArray(feedbackData)) {
+          feedbackData.push(pathname);
+          localStorage.setItem("feedback", JSON.stringify(feedbackData));
+        }
+      } catch {
+        localStorage.setItem("feedback", JSON.stringify([pathname]));
+      }
     }
   };
 
   useEffect(() => {
     const feedbackStorage = localStorage.getItem("feedback");
     if (feedbackStorage) {
-      const feedbackData = JSON.parse(feedbackStorage);
-      if (feedbackData.includes(pathname)) {
-        setIsSubmitted(true);
+      try {
+        const feedbackData = JSON.parse(feedbackStorage);
+        if (Array.isArray(feedbackData) && feedbackData.includes(pathname)) {
+          setIsSubmitted(true);
+        }
+      } catch {
+        localStorage.setItem("feedback", JSON.stringify([]));
       }
     } else {
       localStorage.setItem("feedback", JSON.stringify([]));
     }
-  }, []);
+  }, [pathname]);
 
   if (isSubmitted) {
     return (

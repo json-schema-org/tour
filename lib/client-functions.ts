@@ -36,8 +36,8 @@ export async function validateCode(
         testCaseResults.push({
           actual: validationResult.valid,
           errors:
-            validationResult.errors && validationResult.errors[-1]
-              ? (validationResult.errors[-1].instanceLocation as string)
+            validationResult.errors?.[0]?.instanceLocation
+              ? (validationResult.errors[0].instanceLocation as string)
               : "",
           expected: dataTestCase.expected,
           input: dataTestCase.input,
@@ -112,13 +112,24 @@ export function getBasePath() {
   return process.env.MODE === "local" ? "" : "/tour";
 }
 
+function parseStorageJSON<T>(raw: string | null, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed !== null && typeof parsed === "object" ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function completeStep(chapterIndex: number, stepIndex: number) {
   // If window is undefined, we are in a server environment and we can't access localStorage
   // Don't remove this check
   if (typeof window === "undefined") return false;
   const key = `chapter-${chapterIndex}-step-${stepIndex}`;
-  const progress = JSON.parse(
-    localStorage.getItem("progress") ? localStorage.getItem("progress")! : "{}",
+  const progress = parseStorageJSON<Record<string, string>>(
+    localStorage.getItem("progress"),
+    {},
   );
   progress[key] = "completed";
 
@@ -131,8 +142,9 @@ export function isStepCompleted(chapterIndex: number, stepIndex: number) {
   if (typeof window === "undefined") return false;
 
   const key = `chapter-${chapterIndex}-step-${stepIndex}`;
-  const progress = JSON.parse(
-    localStorage.getItem("progress") ? localStorage.getItem("progress")! : "{}",
+  const progress = parseStorageJSON<Record<string, string>>(
+    localStorage.getItem("progress"),
+    {},
   );
   return progress[key] === "completed";
 }
@@ -150,12 +162,12 @@ export function isTheTourCompleted() {
   if (typeof window === "undefined") return false;
   const totalStepsForAllChapters =
     contentManager.getNumberOfStepsFromAllChapters();
-  if (!localStorage.getItem("progress")) {
+  const progressRaw = localStorage.getItem("progress");
+  if (!progressRaw) {
     return false;
   }
-  const completedSteps = Object.keys(
-    JSON.parse(localStorage.getItem("progress")!),
-  ).length;
+  const progress = parseStorageJSON<Record<string, string>>(progressRaw, {});
+  const completedSteps = Object.keys(progress).length;
   return totalStepsForAllChapters === completedSteps;
 }
 

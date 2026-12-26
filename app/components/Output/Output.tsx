@@ -27,11 +27,11 @@ const SchemaError = ({ schemaPath }: { schemaPath: string }) => {
     <>
       You are using invalid type or keyword in the schema. The type should be
       one of the valid JSON Schema types. The valid types are:{" "}
-      {JSONSchemaTypes.map((t) => (
-        <>
-          <CodeSnippet key={t}>{t}</CodeSnippet>
-          {", "}
-        </>
+      {JSONSchemaTypes.map((t, index) => (
+        <React.Fragment key={t}>
+          <CodeSnippet>{t}</CodeSnippet>
+          {index < JSONSchemaTypes.length - 1 ? ", " : ""}
+        </React.Fragment>
       ))}
     </>
   );

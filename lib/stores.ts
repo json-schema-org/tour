@@ -32,11 +32,22 @@ type UserSolutionStore = {
   clearAllCode: () => void;
 };
 
+function readSavedSolutions(): UserSolutionsByLesson {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem("codeData");
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)
+      ? parsed
+      : {};
+  } catch {
+    return {};
+  }
+}
+
 export const useUserSolutionStore = create<UserSolutionStore>()((set, get) => ({
-  userSolutionsByLesson:
-    typeof window !== "undefined"
-      ? JSON.parse(localStorage.getItem("codeData") ?? "{}")
-      : {},
+  userSolutionsByLesson: readSavedSolutions(),
 
   saveUserSolutionForLesson: (
     chapter: number,
